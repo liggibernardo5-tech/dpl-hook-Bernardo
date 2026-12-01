@@ -12,18 +12,14 @@ jobs:
       - name: Scarica il repository
         uses: actions/checkout@v4
 
-      - name: Configura MSBuild
-        uses: microsoft/setup-msbuild@v2
+      - name: Configura Developer Command Prompt (x86)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
 
-      - name: Compila DPLHook.sln
-        run: msbuild DPLHook.sln /p:Configuration=Release
-
-      - name: Rinomina DLL in dplhook.asi
-        shell: pwsh
-        run: |
-          $dll = Get-ChildItem -Recurse -Filter "*.dll" | Select-Object -First 1
-          if (-not $dll) { throw "Nessun file .dll trovato dopo la compilazione" }
-          Copy-Item $dll.FullName -Destination "dplhook.asi"
+      - name: Compila menu.cpp in dplhook.asi
+        shell: cmd
+        run: cl /LD /O2 /EHsc menu.cpp /Fe:dplhook.asi
 
       - name: Carica dplhook.asi come artefatto
         uses: actions/upload-artifact@v4
